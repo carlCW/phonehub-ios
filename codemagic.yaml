@@ -5,8 +5,6 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       xcode: latest
-      groups:
-        - no_signing
     scripts:
       - name: 还原 App 图标
         script: python3 tools/restore_icons.py
@@ -34,8 +32,3 @@ workflows:
           zip -ry PhoneHubBoard.ipa Payload
     artifacts:
       - PhoneHubBoard.ipa
-    publishing:
-      emails:
-        recipients:
-          - carlCW@users.noreply.github.com
-        notify: true
