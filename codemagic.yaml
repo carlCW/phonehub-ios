@@ -1,0 +1,41 @@
+workflows:
+  ios-unsigned-ipa:
+    name: PhoneHubBoard 编译未签名 IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      groups:
+        - no_signing
+    scripts:
+      - name: 还原 App 图标
+        script: python3 tools/restore_icons.py
+      - name: 安装 XcodeGen
+        script: brew install xcodegen
+      - name: 生成 Xcode 工程
+        script: xcodegen generate --spec project.yml
+      - name: 编译未签名 App
+        script: |
+          xcodebuild -project PhoneHubBoard.xcodeproj -scheme PhoneHubBoard \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" \
+            BUILD_DIR="$PWD/build" clean build
+      - name: 打包 IPA
+        script: |
+          APP_DIR="$PWD/build/Release-iphoneos/PhoneHubBoard.app"
+          if [ ! -d "$APP_DIR" ]; then
+            APP_DIR=$(find "$PWD/build" -type d -name "PhoneHubBoard.app" | head -n 1)
+          fi
+          test -d "$APP_DIR"
+          mkdir -p Payload
+          cp -R "$APP_DIR" Payload/
+          zip -ry PhoneHubBoard.ipa Payload
+    artifacts:
+      - PhoneHubBoard.ipa
+    publishing:
+      emails:
+        recipients:
+          - carlCW@users.noreply.github.com
+        notify: true
