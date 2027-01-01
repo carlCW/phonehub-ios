@@ -1,12 +1,19 @@
 import UIKit
 import WebKit
 
+// 程序入口（main.swift 传统写法；main.swift 与 @main 属性互斥，故不用 @main）
+UIApplicationMain(
+    CommandLine.argc,
+    CommandLine.unsafeArgv,
+    nil,
+    NSStringFromClass(AppDelegate.self)
+)
+
 private let kDefaultAddress = "http://192.168.124.9:8787/board"
 private let kAddressKey = "phonehub_board_url"
 private let kTapArea: CGFloat = 64
 private let kTapWindow: TimeInterval = 2.6
 
-@main
 class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
