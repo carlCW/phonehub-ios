@@ -1,14 +1,6 @@
 import UIKit
 import WebKit
 
-// 程序入口（main.swift 传统写法；main.swift 与 @main 属性互斥，故不用 @main）
-UIApplicationMain(
-    CommandLine.argc,
-    CommandLine.unsafeArgv,
-    nil,
-    NSStringFromClass(AppDelegate.self)
-)
-
 private let kDefaultAddress = "http://192.168.124.9:8787/board"
 private let kAddressKey = "phonehub_board_url"
 private let kTapArea: CGFloat = 64
@@ -460,3 +452,13 @@ final class BoardViewController: UIViewController, WKNavigationDelegate, UITextF
         UIView.animate(withDuration: 0.2) { self.view.layoutIfNeeded() }
     }
 }
+
+// 程序入口必须放在文件最后：以上顶层常量都初始化完成后，再进入 App 主循环。
+// （此前把 UIApplicationMain 放在文件开头，导致 kDefaultAddress/kAddressKey 等常量来不及初始化，
+//   默认地址变空，App 一直提示"地址格式不对"。）
+UIApplicationMain(
+    CommandLine.argc,
+    CommandLine.unsafeArgv,
+    nil,
+    NSStringFromClass(AppDelegate.self)
+)
